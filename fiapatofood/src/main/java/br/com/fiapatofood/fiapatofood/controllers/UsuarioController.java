@@ -3,28 +3,47 @@ package br.com.fiapatofood.fiapatofood.controllers;
 import br.com.fiapatofood.fiapatofood.dtos.*;
 import br.com.fiapatofood.fiapatofood.entities.Endereco;
 import br.com.fiapatofood.fiapatofood.entities.Usuario;
+import br.com.fiapatofood.fiapatofood.repositories.UsuarioRepository;
 import br.com.fiapatofood.fiapatofood.services.UsuarioService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("v1/usuarios")
+@RequestMapping("/v1/usuarios")
 public class UsuarioController {
     private UsuarioService usuarioService;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    private final UsuarioRepository usuarioRepository;
+
+    private final PasswordEncoder passwordEncoder;
+    public UsuarioController(UsuarioService usuarioService,
+                             UsuarioRepository usuarioRepository, PasswordEncoder  passwordEncoder) {
         this.usuarioService = usuarioService;
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping
     public ResponseEntity<Usuario> createUsuario(
             @RequestBody CreateUsuarioDTO createUsuarioDto) {
-        var usuarioId = usuarioService.createUsuario(createUsuarioDto);
+        var usuario = new Usuario();
+        usuario.setNome(createUsuarioDto.nome());
+        usuario.setEmail(createUsuarioDto.email());
+        usuario.setLogin(createUsuarioDto.login());
 
-        return ResponseEntity.created(URI.create("/v1/usuarios/" + usuarioId)).build();
+        usuario.setSenha(passwordEncoder.encode(createUsuarioDto.senha()));
+        usuario.setTipoUsuario(createUsuarioDto.tipoUsuario());
+        usuarioRepository.save(usuario);
+
+        return ResponseEntity.ok().build();
+        //var usuarioId = usuarioService.createUsuario(createUsuarioDto);
+
+        //return ResponseEntity.created(URI.create("/v1/usuarios/" + usuarioId)).build();
     }
 
     @GetMapping("/{usuarioId}")

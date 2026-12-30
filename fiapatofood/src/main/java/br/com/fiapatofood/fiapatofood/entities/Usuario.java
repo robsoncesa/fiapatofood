@@ -1,8 +1,10 @@
 package br.com.fiapatofood.fiapatofood.entities;
 
+import br.com.fiapatofood.fiapatofood.dtos.LoginRequestDTO;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -120,4 +122,10 @@ public class Usuario {
     public void setEnderecos(List<Endereco> enderecos) {
         this.enderecos = enderecos;
     }
+
+    public boolean isLoginCorrect(LoginRequestDTO loginRequestDTO, PasswordEncoder passwordEncoder){
+        return passwordEncoder.matches(loginRequestDTO.senha(), this.senha);
+    }
+
+
 }
